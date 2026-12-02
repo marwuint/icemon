@@ -30,7 +30,6 @@ ProgressWidget::ProgressWidget(HostInfo *info, StatusView *statusView, QWidget *
     : QWidget(parent)
     , m_hostInfo(info)
     , m_statusView(statusView)
-    , m_isVirgin(true)
 {
     setAutoFillBackground(false);
     setAttribute(Qt::WA_OpaquePaintEvent);
@@ -123,7 +122,7 @@ void FlowTableView::update(const Job &job)
         jobStateItem->setFlags(Qt::ItemIsEnabled);
     }
 
-    if (ProgressWidget * progressWidget = static_cast<ProgressWidget *>(m_widget->cellWidget(serverRow, 2))) {
+    if (auto * progressWidget = static_cast<ProgressWidget *>(m_widget->cellWidget(serverRow, 2))) {
         progressWidget->setCurrentJob(job);
     }
 
@@ -132,7 +131,6 @@ void FlowTableView::update(const Job &job)
     HostInfo *hostInfo = hostInfoManager()->find(serverId);
 
     QFont f = m_widget->font();
-    f.setBold(hostInfo->numJobs() > 0);
     hostNameItem->setFont(f);
     hostNameItem->setText(hostInfoText(hostInfo));
 }
@@ -144,7 +142,7 @@ QWidget *FlowTableView::widget() const
 
 QString FlowTableView::hostInfoText(HostInfo *hostInfo) {
     if ((hostInfo->serverSpeed() == 0) && (hostInfo->numJobs() == 0)) { // host disabled
-        return tr("%1 (Disabled)").arg(hostInfo->name());
+        return tr("%1 (not accepting jobs)").arg(hostInfo->name());
     } else {
         return tr("%1 (%2/%3)").arg(hostInfo->name()).arg(hostInfo->numJobs()).arg(hostInfo->maxJobs());
     }
@@ -181,7 +179,7 @@ void FlowTableView::checkNode(unsigned int hostId)
     }
 
     HostInfo *hostInfo = hostInfoManager()->hostMap().value(hostId);
-    QTableWidgetItem *widgetItem = new QTableWidgetItem(hostInfoText(hostInfo));
+    auto *widgetItem = new QTableWidgetItem(hostInfoText(hostInfo));
     widgetItem->setIcon(QIcon(QStringLiteral(":/images/icemonnode.png")));
     widgetItem->setToolTip(hostInfo->toolTip());
     widgetItem->setBackground(hostInfo->color());

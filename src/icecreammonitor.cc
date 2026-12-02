@@ -53,10 +53,6 @@ using namespace std;
 
 IcecreamMonitor::IcecreamMonitor(HostInfoManager *manager, QObject *parent)
     : Monitor(manager, parent)
-    , m_scheduler(nullptr)
-    , m_discover(nullptr)
-    , m_fd_notify(nullptr)
-    , m_fd_type(QSocketNotifier::Exception)
 {
     setupDebug();
     checkScheduler();
@@ -190,30 +186,30 @@ bool IcecreamMonitor::handle_activity()
     }
 
     switch (ICECC_MSG_API_COMPAT(m->type, *m)) {
-    case ICECC_MSG_API_COMPAT(M_MON_GET_CS, Msg::GET_CS):
+    case ICECC_MSG_API_COMPAT(M_MON_GET_CS, Msg::MON_GET_CS):
         handle_getcs(m.get());
         break;
-    case ICECC_MSG_API_COMPAT(M_MON_JOB_BEGIN, Msg::JOB_BEGIN):
+    case ICECC_MSG_API_COMPAT(M_MON_JOB_BEGIN, Msg::MON_JOB_BEGIN):
         handle_job_begin(m.get());
         break;
-    case ICECC_MSG_API_COMPAT(M_MON_JOB_DONE, Msg::JOB_DONE):
+    case ICECC_MSG_API_COMPAT(M_MON_JOB_DONE, Msg::MON_JOB_DONE):
         handle_job_done(m.get());
         break;
     case ICECC_MSG_API_COMPAT(M_END, Msg::END):
         std::cout << "END" << endl;
         checkScheduler(true);
         break;
-    case ICECC_MSG_API_COMPAT(M_MON_STATS, Msg::STATS):
+    case ICECC_MSG_API_COMPAT(M_MON_STATS, Msg::MON_STATS):
         handle_stats(m.get());
         break;
-    case ICECC_MSG_API_COMPAT(M_MON_LOCAL_JOB_BEGIN, Msg::JOB_LOCAL_BEGIN):
+    case ICECC_MSG_API_COMPAT(M_MON_LOCAL_JOB_BEGIN, Msg::MON_LOCAL_JOB_BEGIN):
         handle_local_begin(m.get());
         break;
     case ICECC_MSG_API_COMPAT(M_JOB_LOCAL_DONE, Msg::JOB_LOCAL_DONE):
         handle_local_done(m.get());
         break;
     default:
-        cout << "UNKNOWN" << endl;
+        cout << "UNKNOWN message type " << ICECC_MSG_API_COMPAT(m->type, m->to_string()) << endl;
         break;
     }
     return true;
@@ -221,10 +217,12 @@ bool IcecreamMonitor::handle_activity()
 
 void IcecreamMonitor::handle_getcs(Msg *_m)
 {
-    MonGetCSMsg *m = dynamic_cast<MonGetCSMsg *>(_m);
+    auto *m = dynamic_cast<MonGetCSMsg *>(_m);
+    assert(m);
     if (!m) {
         return;
     }
+
     m_rememberedJobs[m->job_id] = Job(m->job_id, m->clientid,
                                       QString::fromStdString(m->filename),
                                       m->lang == CompileJob::Lang_C ?
@@ -236,7 +234,8 @@ void IcecreamMonitor::handle_getcs(Msg *_m)
 
 void IcecreamMonitor::handle_local_begin(Msg *_m)
 {
-    MonLocalJobBeginMsg *m = dynamic_cast<MonLocalJobBeginMsg *>(_m);
+    auto *m = dynamic_cast<MonLocalJobBeginMsg *>(_m);
+    assert(m);
     if (!m) {
         return;
     }
@@ -250,7 +249,8 @@ void IcecreamMonitor::handle_local_begin(Msg *_m)
 
 void IcecreamMonitor::handle_local_done(Msg *_m)
 {
-    JobLocalDoneMsg *m = dynamic_cast<JobLocalDoneMsg *>(_m);
+    auto *m = dynamic_cast<JobLocalDoneMsg *>(_m);
+    assert(m);
     if (!m) {
         return;
     }
@@ -274,7 +274,8 @@ void IcecreamMonitor::handle_local_done(Msg *_m)
 
 void IcecreamMonitor::handle_stats(Msg *_m)
 {
-    MonStatsMsg *m = dynamic_cast<MonStatsMsg *>(_m);
+    auto *m = dynamic_cast<MonStatsMsg *>(_m);
+    assert(m);
     if (!m) {
         return;
     }
@@ -301,7 +302,8 @@ void IcecreamMonitor::handle_stats(Msg *_m)
 
 void IcecreamMonitor::handle_job_begin(Msg *_m)
 {
-    MonJobBeginMsg *m = dynamic_cast<MonJobBeginMsg *>(_m);
+    auto *m = dynamic_cast<MonJobBeginMsg *>(_m);
+    assert(m);
     if (!m) {
         return;
     }
@@ -313,6 +315,7 @@ void IcecreamMonitor::handle_job_begin(Msg *_m)
     }
 
     HostInfo *hostInfo = hostInfoManager()->find(m->hostid);
+    assert(hostInfo);
     if (hostInfo)
         hostInfo->incJobs();
 
@@ -325,7 +328,8 @@ void IcecreamMonitor::handle_job_begin(Msg *_m)
 
 void IcecreamMonitor::handle_job_done(Msg *_m)
 {
-    MonJobDoneMsg *m = dynamic_cast<MonJobDoneMsg *>(_m);
+    auto *m = dynamic_cast<MonJobDoneMsg *>(_m);
+    assert(m);
     if (!m) {
         return;
     }

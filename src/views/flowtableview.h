@@ -31,7 +31,7 @@
 
 class Job;
 
-typedef QHash<int, int> HostIdRowMap;
+using HostIdRowMap = QHash<int, int>;
 
 class ProgressWidget
     : public QWidget
@@ -50,7 +50,7 @@ private:
     StatusView *m_statusView;
     Job m_currentJob;
     QImage m_backingStore;
-    bool m_isVirgin;
+    bool m_isVirgin{true};
 };
 
 class FlowTableView
